@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What's in the Fridge? — Interactive English Vocabulary</title>
+  <style>
+    :root {
+      --cream: #fff9ef;
+      --cream-deep: #f4e6ce;
+      --wood-border: #e5cea8;
+      --slate: #6f96b0;
+      --slate-dark: #4f738b;
+      --amber: #d9924c;
+      --amber-dark: #b36f2f;
+      --sage: #7fa889;
+      --sage-dark: #587f62;
+      --ink: #3a3026;
+      --muted: #786552;
+      --danger: #b45440;
+      --shadow-lg: 0 22px 54px rgba(58, 42, 26, 0.24);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #fef4df 0%, #f4e4c7 48%, #e4d0b0 100%);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      width: 100%;
+      padding: 12px 16px 4px;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: rgba(255, 249, 239, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--wood-border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(74, 54, 34, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #86adc6, var(--slate));
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream-deep);
+      border: 1.5px solid #dec399;
+      border-radius: var(--radius-pill);
+      padding: 4px 10px 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--sage-dark);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Buttons */
+    button, .file-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 7px 12px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    button:active, .file-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-sage {
+      background: var(--sage);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--sage-dark);
+    }
+    .btn-sage:hover { background: #6f9a79; }
+    .btn-sage.active {
+      background: var(--sage-dark);
+      box-shadow: 0 1px 0 #3f5e47;
+      transform: translateY(1px);
+    }
+
+    .btn-slate {
+      background: var(--slate);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--slate-dark);
+    }
+    .btn-slate:hover { background: #5e849e; }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--amber-dark);
+    }
+    .btn-amber:hover { background: #c8803c; }
+
+    .btn-cream {
+      background: var(--cream-deep);
+      color: var(--ink);
+      border-color: #dbc197;
+    }
+    .btn-cream:hover { background: #ebd5b2; }
+
+    .btn-reset {
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      border-radius: var(--radius-pill);
+      background: var(--cream);
+      color: var(--danger);
+      border: 1px solid #e2b8ad;
+    }
+    .btn-reset:hover { background: #fdeae5; }
+
+    .file-btn {
+      background: var(--cream);
+      color: var(--slate-dark);
+      border-color: #c7d6e0;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+    }
+    .file-btn:hover { background: #eff4f8; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main Stage */
+    .stage-shell {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 18px;
+    }
+
+    .kitchen-stage {
+      position: relative;
+      width: min(100%, 1400px, calc((100vh - 104px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: #d8c3a5;
+      box-shadow:
+        var(--shadow-lg),
+        0 0 0 4px rgba(255, 249, 239, 0.9);
+      user-select: none;
+    }
+
+    /* Stacked Scene Layers (Closed & Open) */
+    .scene-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .scene-layer img.bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Closed state transitions */
+    .layer-closed {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .kitchen-stage.is-open .layer-closed {
+      opacity: 0;
+      transform: scale(1.035) translateX(-1.5%);
+      pointer-events: none;
+    }
+
+    /* Open state transitions */
+    .layer-open {
+      opacity: 0;
+      transform: scale(0.975) translateX(1.2%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .kitchen-stage.is-open .layer-open {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      pointer-events: auto;
+      z-index: 3;
+    }
+
+    /* Warm golden light bloom when opening the fridge */
+    .light-bloom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 29% 46%,
+        rgba(255, 236, 173, 0.92) 0%,
+        rgba(255, 212, 118, 0.42) 24%,
+        rgba(255, 196, 92, 0.0) 58%
+      );
+      transform: scale(0.35);
+    }
+
+    .kitchen-stage.bloom-active .light-bloom {
+      animation: fridgeLightBloom 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fridgeLightBloom {
+      0% { opacity: 0; transform: scale(0.35); }
+      30% { opacity: 0.95; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+
+    /* Closed Fridge Door Hotspot */
+    .fridge-door-hotspot {
+      position: absolute;
+      left: 14%;
+      top: 15%;
+      width: 30%;
+      height: 75%;
+      border-radius: 28px;
+      cursor: pointer;
+      z-index: 10;
+      border: 2.5px solid transparent;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .fridge-door-hotspot:hover,
+    .fridge-door-hotspot:focus-visible {
+      background: rgba(255, 245, 214, 0.14);
+      border-color: rgba(255, 248, 224, 0.72);
+      box-shadow:
+        0 0 28px rgba(255, 220, 128, 0.55),
+        inset 0 0 24px rgba(255, 244, 204, 0.25);
+      outline: none;
+    }
+
+    /* Gentle pulsing floating hint pill */
+    .tap-hint {
+      position: absolute;
+      left: 29%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: none;
+      background: rgba(58, 48, 38, 0.88);
+      color: var(--cream);
+      border: 2px solid rgba(255, 232, 179, 0.9);
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      animation: pulseHint 2.1s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(255, 218, 128, 0.55);
+      }
+      50% {
+        transform: translate(-50%, -53%) scale(1.05);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3), 0 0 0 10px rgba(255, 218, 128, 0);
+      }
+    }
+
+    /* Floating Close Fridge button inside top-right corner of stage */
+    .floating-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 25;
+      background: rgba(58, 48, 38, 0.88);
+      color: var(--cream);
+      border: 2px solid rgba(255, 235, 195, 0.85);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .floating-close-btn:hover {
+      background: var(--slate-dark);
+    }
+
+    /* Food Hotspots (Open Fridge Layer) */
+    .hotspot {
+      position: absolute;
+      border-radius: 14px;
+      cursor: pointer;
+      z-index: 12;
+      touch-action: none;
+      transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      background-color: rgba(255, 248, 220, 0.2);
+      box-shadow:
+        0 0 0 2.5px rgba(255, 245, 200, 0.92),
+        0 0 18px rgba(255, 214, 102, 0.8);
+      outline: none;
+    }
+
+    .show-hotspots .hotspot {
+      border: 2px dashed rgba(255, 252, 235, 0.95);
+      background-color: rgba(127, 168, 137, 0.25);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .hotspot-label {
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      transform: translateX(-50%);
+      background: rgba(58, 48, 38, 0.9);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .show-hotspots .hotspot-label,
+    .align-mode .hotspot-label {
+      opacity: 1;
+    }
+
+    .learned-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8ec09a, var(--sage-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      border: 2px solid var(--cream);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.26);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .hotspot.learned .learned-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Align mode */
+    .align-mode .hotspot {
+      border: 2.5px dashed #f59e0b;
+      background-color: rgba(245, 158, 11, 0.22);
+      cursor: move;
+    }
+
+    .align-mode .hotspot.selected-hotspot {
+      border-color: #2563eb;
+      background-color: rgba(59, 130, 246, 0.22);
+      z-index: 22;
+    }
+
+    .resize-handle {
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--amber);
+      border: 2px solid var(--cream);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: nwse-resize;
+      display: none;
+      touch-action: none;
+    }
+
+    .align-mode .resize-handle {
+      display: block;
+    }
+
+    /* Image Fallback Overlay */
+    .img-fallback {
+      position: absolute;
+      inset: 0;
+      background: rgba(244, 230, 206, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 30;
+    }
+
+    .img-fallback h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      color: var(--ink);
+    }
+
+    .img-fallback p {
+      margin: 0 0 14px;
+      max-width: 440px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Coords Drawer */
+    .coords-drawer {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto 14px;
+      padding: 0 16px;
+    }
+
+    .coords-box {
+      background: #2f271f;
+      color: var(--cream);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .coords-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f6c453;
+    }
+
+    .coords-box pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      color: #f4e6ce;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    /* Flashcard Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(34, 26, 18, 0.46);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #fffaf1 0%, #f6ead4 100%);
+      border: 3px solid var(--wood-border);
+      box-shadow:
+        0 28px 64px rgba(34, 24, 16, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      padding: 20px 22px 22px;
+      transform: translateY(18px) scale(0.94);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .flashcard {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--cream-deep);
+      color: var(--ink);
+      border: 1.5px solid #dbc197;
+      font-size: 1.05rem;
+      z-index: 5;
+    }
+    .modal-close-btn:hover { background: #ebd5b2; }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-counter {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(111, 150, 176, 0.16);
+      color: var(--slate-dark);
+    }
+
+    .pill-learned {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(127, 168, 137, 0.22);
+      color: var(--sage-dark);
+    }
+
+    /* Cropped food frame with shimmer & sparkles */
+    .crop-frame {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #fffdf8 0%, #f1dfc0 100%);
+      border: 3px solid #e2c79d;
+      box-shadow: inset 0 2px 12px rgba(96, 70, 38, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .crop-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .crop-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .crop-fallback .emoji {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    .crop-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 70%
+      );
+      transform: translateX(-120%);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 55% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      color: #f6c453;
+      filter: drop-shadow(0 0 6px rgba(246, 196, 83, 0.9));
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .sparkle.s1 { top: 12px; left: 16px; animation-delay: 0s; }
+    .sparkle.s2 { top: 20px; right: 18px; animation-delay: 0.6s; }
+    .sparkle.s3 { bottom: 14px; left: 22px; animation-delay: 1.2s; }
+    .sparkle.s4 { bottom: 12px; right: 20px; animation-delay: 1.8s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+    }
+
+    .word-block {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .word-en {
+      margin: 0;
+      font-size: clamp(2.1rem, 6vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1.08;
+    }
+
+    .word-ipa {
+      margin: 4px 0 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--slate-dark);
+    }
+
+    .word-vi-wrap {
+      margin-top: 10px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-vi {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--amber-dark);
+      background: #f6e7cb;
+      border: 1.5px solid #e3c694;
+      border-radius: var(--radius-pill);
+      padding: 4px 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1.5px solid #e4cca5;
+    }
+
+    .nav-hint {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--ink);
+      color: var(--cream);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      z-index: 90;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 8px 10px 2px; }
+      .stage-shell { padding: 8px 10px 14px; }
+      .nav-hint { display: none; }
+      .crop-frame { height: 185px; }
+      .floating-close-btn { top: 8px; right: 8px; padding: 6px 11px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🧊</div>
+          <div>
+            <h1>What's in the Fridge?</h1>
+            <p id="statusSubtitle">Tap the fridge to look inside</p>
+          </div>
+        </div>
+
+        <div class="progress-pill">
+          <span id="progressText">Words learned: 0 / 7</span>
+          <button id="resetProgressBtn" type="button" class="btn-reset" title="Reset progress">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <!-- Shown only when fridge is OPEN -->
+        <button id="closeFridgeBtn" type="button" class="btn-slate hidden">
+          <span>Close Fridge</span>
+        </button>
+
+        <button id="toggleHotspotsBtn" type="button" class="btn-sage hidden">
+          <span>Show hotspots</span>
+        </button>
+
+        <button id="toggleAlignBtn" type="button" class="btn-cream hidden">
+          <span>Align mode</span>
+        </button>
+
+        <button id="copyCoordsBtn" type="button" class="btn-amber hidden">
+          <span>Copy coords</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 16:9 Kitchen Stage -->
+  <main class="stage-shell">
+    <div id="kitchenStage" class="kitchen-stage" aria-label="Interactive Kitchen Stage">
+      <!-- Layer 1: Closed Fridge (Initial State) -->
+      <div id="closedLayer" class="scene-layer layer-closed">
+        <img
+          id="closedFridgeImg"
+          class="bg-image"
+          src="./fridge-closed.png?v=1"
+          alt="Cozy kitchen with a closed slate-blue refrigerator"
+        />
+        <div
+          id="fridgeDoorHotspot"
+          class="fridge-door-hotspot"
+          role="button"
+          tabindex="0"
+          aria-label="Tap the fridge to open"
+        ></div>
+        <div class="tap-hint" aria-hidden="true">
+          <span>✨</span>
+          <span>Tap the fridge to open</span>
+        </div>
+      </div>
+
+      <!-- Layer 2: Open Fridge (7 Food Items Inside) -->
+      <div id="openLayer" class="scene-layer layer-open">
+        <img
+          id="openFridgeImg"
+          class="bg-image"
+          src="./fridge-open.png?v=1"
+          alt="Open refrigerator containing bread, chicken, fruit, juice, milk, rice, and water"
+          crossorigin="anonymous"
+        />
+
+        <!-- Floating Close Fridge button -->
+        <button id="floatingCloseBtn" type="button" class="floating-close-btn">
+          Close Fridge
+        </button>
+        <!-- 7 food hotspots injected dynamically here -->
+      </div>
+
+      <!-- Warm golden light bloom overlay -->
+      <div class="light-bloom" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <!-- Coordinates Readout Drawer (Align Mode) -->
+  <section id="coordsPanel" class="coords-drawer hidden">
+    <div class="coords-box">
+      <div class="coords-box-head">
+        <span>Hotspot Coordinates (%) — Drag box to move, drag amber corner to resize</span>
+        <button id="closeCoordsPanelBtn" type="button" class="btn-cream" style="padding:3px 9px;font-size:0.7rem;">
+          Hide
+        </button>
+      </div>
+      <pre id="coordsOutput"></pre>
+    </div>
+  </section>
+
+  <!-- Flashcard Modal -->
+  <div id="flashcardModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalWord">
+    <div class="flashcard">
+      <button id="closeModalBtn" type="button" class="modal-close-btn" aria-label="Close flashcard">✕</button>
+
+      <div class="modal-meta">
+        <span id="modalCounter" class="pill-counter">1 / 7</span>
+        <span id="modalLearnedPill" class="pill-learned">✓ Learned</span>
+      </div>
+
+      <div class="crop-frame">
+        <canvas id="cropCanvas"></canvas>
+        <div id="cropFallback" class="crop-fallback hidden">
+          <span id="cropFallbackEmoji" class="emoji">🍞</span>
+          <span>Image preview unavailable</span>
+        </div>
+        <svg class="sparkle s1" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="sparkle s2" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="sparkle s3" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="sparkle s4" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      </div>
+
+      <div class="word-block">
+        <h2 id="modalWord" class="word-en">BREAD</h2>
+        <p id="modalIpa" class="word-ipa">/bred/</p>
+        <div class="word-vi-wrap">
+          <span id="modalVi" class="word-vi">Bánh mì</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="listenAgainBtn" type="button" class="btn-sage">
+          🔊 Listen Again
+        </button>
+        <button id="toggleViBtn" type="button" class="btn-cream">
+          Hide VI
+        </button>
+      </div>
+
+      <div class="modal-nav">
+        <button id="prevBtn" type="button" class="btn-cream">&lt; Prev</button>
+        <span class="nav-hint">Keys: ← / → · Space · Esc</span>
+        <button id="nextBtn" type="button" class="btn-cream">Next &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SCENE_IMAGES = {
+      closed: "./fridge-closed.png?v=1",
+      open: "./fridge-open.png?v=1"
+    };
+
+    const DEFAULT_ITEMS = [
+      { id: 'bread',   left: 19.2, top: 29.8, width: 8.6,  height: 6.5,  word: 'BREAD',   ipa: '/bred/',      vi: 'Bánh mì',   emoji: '🍞' },
+      { id: 'chicken', left: 28.0, top: 24.5, width: 11.2, height: 11.8, word: 'CHICKEN', ipa: '/ˈtʃɪkɪn/',   vi: 'Gà quay',   emoji: '🍗' },
+      { id: 'fruit',   left: 23.0, top: 38.8, width: 11.5, height: 14.5, word: 'FRUIT',   ipa: '/fruːt/',     vi: 'Trái cây',  emoji: '🍎' },
+      { id: 'juice',   left: 19.2, top: 57.5, width: 4.6,  height: 14.8, word: 'JUICE',   ipa: '/dʒuːs/',     vi: 'Nước cam',  emoji: '🧃' },
+      { id: 'milk',    left: 24.0, top: 56.8, width: 4.6,  height: 15.0, word: 'MILK',    ipa: '/mɪlk/',      vi: 'Sữa',       emoji: '🥛' },
+      { id: 'rice',    left: 28.6, top: 61.5, width: 6.2,  height: 9.8,  word: 'RICE',    ipa: '/raɪs/',      vi: 'Cơm trắng', emoji: '🍚' },
+      { id: 'water',   left: 34.8, top: 56.0, width: 4.4,  height: 15.2, word: 'WATER',   ipa: '/ˈwɔːtər/',   vi: 'Nước lọc',  emoji: '💧' }
+    ];
+
+    const STORAGE_LEARNED = 'fridge_vocab_learned_v2';
+    const STORAGE_COORDS  = 'fridge_vocab_coords_v2';
+
+    let items = loadCoords();
+    let learnedSet = loadLearned();
+    let isFridgeOpen = false;
+    let showHotspots = false;
+    let alignMode = false;
+    let showVietnamese = true;
+    let activeIndex = -1;
+    let selectedHotspotId = null;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    // DOM References
+    const kitchenStage = document.getElementById('kitchenStage');
+    const openLayer = document.getElementById('openLayer');
+    const closedFridgeImg = document.getElementById('closedFridgeImg');
+    const openFridgeImg = document.getElementById('openFridgeImg');
+    const fridgeDoorHotspot = document.getElementById('fridgeDoorHotspot');
+
+    // Load scene background images directly from SCENE_IMAGES
+    closedFridgeImg.src = SCENE_IMAGES.closed;
+    openFridgeImg.src = SCENE_IMAGES.open;
+
+    const statusSubtitle = document.getElementById('statusSubtitle');
+    const progressText = document.getElementById('progressText');
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+
+    const closeFridgeBtn = document.getElementById('closeFridgeBtn');
+    const floatingCloseBtn = document.getElementById('floatingCloseBtn');
+    const toggleHotspotsBtn = document.getElementById('toggleHotspotsBtn');
+    const toggleAlignBtn = document.getElementById('toggleAlignBtn');
+    const copyCoordsBtn = document.getElementById('copyCoordsBtn');
+
+    const coordsPanel = document.getElementById('coordsPanel');
+    const coordsOutput = document.getElementById('coordsOutput');
+    const closeCoordsPanelBtn = document.getElementById('closeCoordsPanelBtn');
+
+    const flashcardModal = document.getElementById('flashcardModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropFallback = document.getElementById('cropFallback');
+    const cropFallbackEmoji = document.getElementById('cropFallbackEmoji');
+    const modalCounter = document.getElementById('modalCounter');
+    const modalLearnedPill = document.getElementById('modalLearnedPill');
+    const modalWord = document.getElementById('modalWord');
+    const modalIpa = document.getElementById('modalIpa');
+    const modalVi = document.getElementById('modalVi');
+    const listenAgainBtn = document.getElementById('listenAgainBtn');
+    const toggleViBtn = document.getElementById('toggleViBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const toastEl = document.getElementById('toast');
+
+    // Web Audio API sound effects (safe try/catch)
+    function playFridgeSound(type) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'open') {
+          // Soft click + warm upward chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else {
+          // Soft downward closing click
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      } catch {
+        // Silently ignore audio errors
+      }
+    }
+
+    // Fridge Open / Close Transitions
+    function openFridge() {
+      if (isFridgeOpen) return;
+      isFridgeOpen = true;
+      playFridgeSound('open');
+
+      kitchenStage.classList.remove('bloom-active');
+      void kitchenStage.offsetWidth; // trigger reflow for animation
+      kitchenStage.classList.add('bloom-active', 'is-open');
+
+      statusSubtitle.textContent = 'Click any food inside the fridge to learn';
+      closeFridgeBtn.classList.remove('hidden');
+      toggleHotspotsBtn.classList.remove('hidden');
+      toggleAlignBtn.classList.remove('hidden');
+      copyCoordsBtn.classList.toggle('hidden', !alignMode);
+    }
+
+    function closeFridge() {
+      if (!isFridgeOpen) return;
+      if (activeIndex >= 0) closeFlashcard();
+      if (alignMode) setAlignMode(false);
+
+      isFridgeOpen = false;
+      playFridgeSound('close');
+      kitchenStage.classList.remove('is-open', 'bloom-active');
+
+      statusSubtitle.textContent = 'Tap the fridge to look inside';
+      closeFridgeBtn.classList.add('hidden');
+      toggleHotspotsBtn.classList.add('hidden');
+      toggleAlignBtn.classList.add('hidden');
+      copyCoordsBtn.classList.add('hidden');
+      coordsPanel.classList.add('hidden');
+    }
+
+    // Refresh cropped canvas if open image finishes loading while a card is open
+    openFridgeImg.addEventListener('load', () => {
+      if (activeIndex >= 0) drawCroppedItem(items[activeIndex]);
+    });
+
+    // LocalStorage helpers
+    function loadLearned() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LEARNED);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveLearned() {
+      try {
+        localStorage.setItem(STORAGE_LEARNED, JSON.stringify([...learnedSet]));
+      } catch {}
+    }
+
+    function loadCoords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_COORDS);
+        if (!raw) return DEFAULT_ITEMS.map((item) => ({ ...item }));
+        const saved = JSON.parse(raw);
+        return DEFAULT_ITEMS.map((def) => {
+          const match = Array.isArray(saved) ? saved.find((s) => s.id === def.id) : null;
+          return match
+            ? {
+                ...def,
+                left: Number(match.left) || def.left,
+                top: Number(match.top) || def.top,
+                width: Number(match.width) || def.width,
+                height: Number(match.height) || def.height
+              }
+            : { ...def };
+        });
+      } catch {
+        return DEFAULT_ITEMS.map((item) => ({ ...item }));
+      }
+    }
+
+    function saveCoords() {
+      try {
+        const data = items.map(({ id, left, top, width, height }) => ({
+          id,
+          left: round1(left),
+          top: round1(top),
+          width: round1(width),
+          height: round1(height)
+        }));
+        localStorage.setItem(STORAGE_COORDS, JSON.stringify(data));
+      } catch {}
+    }
+
+    function round1(n) { return Math.round(n * 10) / 10; }
+    function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // Progress UI
+    function updateProgressUI() {
+      progressText.textContent = `Words learned: ${learnedSet.size} / ${items.length}`;
+      openLayer.querySelectorAll('.hotspot').forEach((el) => {
+        el.classList.toggle('learned', learnedSet.has(el.dataset.id));
+      });
+    }
+
+    // Render 7 Food Hotspots
+    function renderHotspots() {
+      openLayer.querySelectorAll('.hotspot').forEach((el) => el.remove());
+
+      items.forEach((item, index) => {
+        const box = document.createElement('div');
+        box.className = 'hotspot';
+        if (learnedSet.has(item.id)) box.classList.add('learned');
+        if (selectedHotspotId === item.id) box.classList.add('selected-hotspot');
+        box.dataset.id = item.id;
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('aria-label', `Learn ${item.word}`);
+
+        applyRect(box, item);
+
+        const label = document.createElement('span');
+        label.className = 'hotspot-label';
+        label.textContent = item.word;
+        box.appendChild(label);
+
+        const badge = document.createElement('span');
+        badge.className = 'learned-badge';
+        badge.textContent = '✓';
+        badge.setAttribute('aria-hidden', 'true');
+        box.appendChild(badge);
+
+        const handle = document.createElement('span');
+        handle.className = 'resize-handle';
+        handle.title = 'Drag to resize';
+        box.appendChild(handle);
+
+        box.addEventListener('click', (e) => {
+          if (alignMode) {
+            e.stopPropagation();
+            selectedHotspotId = item.id;
+            updateSelected();
+            return;
+          }
+          openFlashcard(index);
+        });
+
+        box.addEventListener('keydown', (e) => {
+          if (!alignMode && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            openFlashcard(index);
+          }
+        });
+
+        attachAlignHandlers(box, handle, item);
+        openLayer.appendChild(box);
+      });
+
+      updateProgressUI();
+      updateCoordsOutput();
+    }
+
+    function applyRect(el, item) {
+      el.style.left = `${item.left}%`;
+      el.style.top = `${item.top}%`;
+      el.style.width = `${item.width}%`;
+      el.style.height = `${item.height}%`;
+    }
+
+    function updateSelected() {
+      openLayer.querySelectorAll('.hotspot').forEach((el) => {
+        el.classList.toggle('selected-hotspot', el.dataset.id === selectedHotspotId);
+      });
+    }
+
+    function attachAlignHandlers(box, handle, item) {
+      let mode = null;
+      let startX = 0, startY = 0;
+      let orig = { left: 0, top: 0, width: 0, height: 0 };
+
+      const startDrag = (e, action) => {
+        if (!alignMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        selectedHotspotId = item.id;
+        updateSelected();
+        mode = action;
+        startX = e.clientX;
+        startY = e.clientY;
+        orig = { left: item.left, top: item.top, width: item.width, height: item.height };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      };
+
+      const onMove = (e) => {
+        if (!mode) return;
+        const rect = kitchenStage.getBoundingClientRect();
+        const dx = ((e.clientX - startX) / rect.width) * 100;
+        const dy = ((e.clientY - startY) / rect.height) * 100;
+
+        if (mode === 'move') {
+          item.left = clamp(orig.left + dx, 0, 100 - item.width);
+          item.top = clamp(orig.top + dy, 0, 100 - item.height);
+        } else {
+          item.width = clamp(orig.width + dx, 2, 100 - item.left);
+          item.height = clamp(orig.height + dy, 2, 100 - item.top);
+        }
+        applyRect(box, item);
+        updateCoordsOutput();
+      };
+
+      const onUp = () => {
+        if (!mode) return;
+        mode = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        saveCoords();
+      };
+
+      box.addEventListener('pointerdown', (e) => {
+        if (e.target !== handle) startDrag(e, 'move');
+      });
+      handle.addEventListener('pointerdown', (e) => startDrag(e, 'resize'));
+    }
+
+    function setAlignMode(enabled) {
+      alignMode = enabled;
+      openLayer.classList.toggle('align-mode', alignMode);
+      toggleAlignBtn.classList.toggle('btn-amber', alignMode);
+      toggleAlignBtn.classList.toggle('btn-cream', !alignMode);
+      toggleAlignBtn.innerHTML = alignMode ? '<span>Exit Align mode</span>' : '<span>Align mode</span>';
+      copyCoordsBtn.classList.toggle('hidden', !alignMode || !isFridgeOpen);
+      if (alignMode) {
+        closeFlashcard();
+        updateCoordsOutput();
+        showToast('Align mode ON: drag to move, drag corner to resize.');
+      } else {
+        selectedHotspotId = null;
+        updateSelected();
+        coordsPanel.classList.add('hidden');
+      }
+    }
+
+    function getCoordsJson() {
+      return JSON.stringify(
+        items.map(({ id, left, top, width, height }) => ({
+          id,
+          left: round1(left),
+          top: round1(top),
+          width: round1(width),
+          height: round1(height)
+        })),
+        null,
+        2
+      );
+    }
+
+    function updateCoordsOutput() {
+      coordsOutput.textContent = getCoordsJson();
+    }
+
+    function copyCoords() {
+      const text = getCoordsJson();
+      coordsOutput.textContent = text;
+      coordsPanel.classList.remove('hidden');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Coordinates (%) copied!');
+      } catch {
+        showToast('Coordinates shown below.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Speech Synthesis
+    function speakWord(word) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word.toLowerCase());
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find((v) => v.lang === 'en-US') || voices.find((v) => v.lang.startsWith('en'));
+        if (enVoice) utter.voice = enVoice;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    // Canvas Crop Zoom with clean fallback
+    function drawCroppedItem(item) {
+      cropFallbackEmoji.textContent = item.emoji || '🍽️';
+      const frame = cropCanvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = frame.clientWidth || 380;
+      const ch = frame.clientHeight || 220;
+
+      cropCanvas.width = cw * dpr;
+      cropCanvas.height = ch * dpr;
+      const ctx = cropCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (!openFridgeImg.complete || openFridgeImg.naturalWidth === 0) {
+        cropCanvas.classList.add('hidden');
+        cropFallback.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const natW = openFridgeImg.naturalWidth;
+        const natH = openFridgeImg.naturalHeight;
+        const padX = item.width * 0.08;
+        const padY = item.height * 0.08;
+        const sxPct = clamp(item.left - padX, 0, 100);
+        const syPct = clamp(item.top - padY, 0, 100);
+        const swPct = clamp(item.width + padX * 2, 1, 100 - sxPct);
+        const shPct = clamp(item.height + padY * 2, 1, 100 - syPct);
+
+        const sx = (sxPct / 100) * natW;
+        const sy = (syPct / 100) * natH;
+        const sw = (swPct / 100) * natW;
+        const sh = (shPct / 100) * natH;
+
+        const scale = Math.min((cw - 16) / sw, (ch - 16) / sh);
+        const dw = sw * scale;
+        const dh = sh * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) / 2;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(58, 42, 24, 0.22)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 6;
+        ctx.beginPath();
+        roundRect(ctx, dx, dy, dw, dh, 14);
+        ctx.clip();
+        ctx.drawImage(openFridgeImg, sx, sy, sw, sh, dx, dy, dw, dh);
+        ctx.restore();
+
+        cropCanvas.classList.remove('hidden');
+        cropFallback.classList.add('hidden');
+      } catch {
+        cropCanvas.classList.add('hidden');
+        cropFallback.classList.remove('hidden');
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    // Flashcard Modal Open / Close
+    function openFlashcard(index) {
+      activeIndex = (index + items.length) % items.length;
+      const item = items[activeIndex];
+
+      learnedSet.add(item.id);
+      saveLearned();
+      updateProgressUI();
+
+      modalCounter.textContent = `${activeIndex + 1} / ${items.length}`;
+      modalWord.textContent = item.word;
+      modalIpa.textContent = item.ipa;
+      modalVi.textContent = item.vi;
+      modalLearnedPill.classList.toggle('hidden', !learnedSet.has(item.id));
+      applyViVisibility();
+
+      flashcardModal.classList.add('open');
+      requestAnimationFrame(() => drawCroppedItem(item));
+      speakWord(item.word);
+    }
+
+    function closeFlashcard() {
+      flashcardModal.classList.remove('open');
+      activeIndex = -1;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function applyViVisibility() {
+      modalVi.style.visibility = showVietnamese ? 'visible' : 'hidden';
+      toggleViBtn.textContent = showVietnamese ? 'Hide VI' : 'Show VI';
+    }
+
+    // Event Listeners
+    fridgeDoorHotspot.addEventListener('click', openFridge);
+    fridgeDoorHotspot.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFridge();
+      }
+    });
+
+    closeFridgeBtn.addEventListener('click', closeFridge);
+    floatingCloseBtn.addEventListener('click', closeFridge);
+
+    toggleHotspotsBtn.addEventListener('click', () => {
+      showHotspots = !showHotspots;
+      openLayer.classList.toggle('show-hotspots', showHotspots);
+      toggleHotspotsBtn.classList.toggle('active', showHotspots);
+      toggleHotspotsBtn.innerHTML = showHotspots ? '<span>Hide hotspots</span>' : '<span>Show hotspots</span>';
+    });
+
+    toggleAlignBtn.addEventListener('click', () => setAlignMode(!alignMode));
+    copyCoordsBtn.addEventListener('click', copyCoords);
+    closeCoordsPanelBtn.addEventListener('click', () => coordsPanel.classList.add('hidden'));
+
+    resetProgressBtn.addEventListener('click', () => {
+      learnedSet.clear();
+      saveLearned();
+      updateProgressUI();
+      showToast('Progress reset to 0 / 7');
+    });
+
+    closeModalBtn.addEventListener('click', closeFlashcard);
+    flashcardModal.addEventListener('click', (e) => {
+      if (e.target === flashcardModal) closeFlashcard();
+    });
+
+    listenAgainBtn.addEventListener('click', () => {
+      if (activeIndex >= 0) speakWord(items[activeIndex].word);
+    });
+
+    toggleViBtn.addEventListener('click', () => {
+      showVietnamese = !showVietnamese;
+      applyViVisibility();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (activeIndex >= 0) openFlashcard(activeIndex - 1);
+    });
+    nextBtn.addEventListener('click', () => {
+      if (activeIndex >= 0) openFlashcard(activeIndex + 1);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (activeIndex < 0) return;
+      if (e.key === 'Escape') {
+        closeFlashcard();
+      } else if (e.key === 'ArrowLeft') {
+        openFlashcard(activeIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        openFlashcard(activeIndex + 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        speakWord(items[activeIndex].word);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeIndex >= 0) drawCroppedItem(items[activeIndex]);
+    });
+
+    // Init
+    renderHotspots();
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+  </script>
+</body>
+</html>
